@@ -90,55 +90,52 @@ export default function MenuPage() {
   const activeItems = categories.find(c => c.id === activeCategory)?.menu_items ?? []
 
   if (loading) return (
-    <div className="flex items-center justify-center min-h-screen text-gray-400 bg-gray-50">
+    <div className="flex items-center justify-center min-h-screen text-gray-400 bg-[#1c1c1c]">
       Yükleniyor...
     </div>
   )
 
   if (notFound) return (
-    <div className="flex items-center justify-center min-h-screen text-gray-500 bg-gray-50 p-4 text-center">
+    <div className="flex items-center justify-center min-h-screen text-gray-500 bg-[#1c1c1c] p-4 text-center">
       Menü yüklenemedi veya böyle bir kafe bulunamadı.
     </div>
   )
 
-  const theme = cafe?.theme_color ?? '#1a1a1a'
+  // Orijinal tema rengi yerine premium kahve/gold tonu (vurgular için)
+  const accentColor = '#c0a080'
 
   return (
-    <div className="w-full min-h-screen bg-gray-50">
+    <div className="w-full min-h-screen bg-[#1c1c1c] text-gray-200 font-sans pb-10">
 
-      {/* Header */}
-      <div
-        className="px-5 py-8 text-center"
-        style={{ backgroundColor: theme }}
-      >
-        {cafe?.logo_url && (
-          <img
-            src={cafe.logo_url}
-            alt={cafe.name}
-            className="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-4 border-white/30"
-          />
-        )}
-        <h1 className="text-white text-2xl font-semibold tracking-tight">
-          {cafe?.name}
+      {/* Header - Koyu Tema ve Yeni Marka Adı */}
+      <div className="flex flex-col items-center justify-center py-12 bg-[#121212] border-b border-[#2d2d2d] shadow-2xl relative">
+        <h1 
+          className="text-4xl md:text-5xl font-bold tracking-widest text-white text-center" 
+          style={{ fontFamily: 'Georgia, serif' }}
+        >
+          Bİ MOLA COFFE
         </h1>
+        <p className="mt-3 text-sm tracking-widest uppercase" style={{ color: accentColor }}>
+          {cafe?.name || "Premium Kahve Deneyimi"}
+        </p>
       </div>
 
       {/* Kategori tabları */}
       <div
-        className="flex overflow-x-auto bg-white border-b border-gray-100 px-2 gap-1"
+        className="flex overflow-x-auto bg-[#1c1c1c] border-b border-[#2d2d2d] px-2 gap-1 sticky top-0 z-10 shadow-sm"
         style={{ scrollbarWidth: 'none' }}
       >
         {categories.map(cat => (
           <button
             key={cat.id}
             onClick={() => setActiveCategory(cat.id)}
-            className="px-4 py-4 whitespace-nowrap text-sm transition-all"
+            className="px-5 py-4 whitespace-nowrap text-[15px] transition-all duration-300"
             style={{
               borderBottom: activeCategory === cat.id
-                ? `3px solid ${theme}`
+                ? `3px solid ${accentColor}`
                 : '3px solid transparent',
               fontWeight: activeCategory === cat.id ? 600 : 400,
-              color: activeCategory === cat.id ? theme : '#9ca3af',
+              color: activeCategory === cat.id ? '#ffffff' : '#888888',
             }}
           >
             {cat.name}
@@ -147,37 +144,37 @@ export default function MenuPage() {
       </div>
 
       {/* Ürünler */}
-      <div className="p-4 space-y-3">
+      <div className="max-w-3xl mx-auto p-4 mt-2 space-y-4">
         {activeItems.length === 0 ? (
-          <p className="text-center text-gray-400 mt-12">
+          <p className="text-center text-[#666] mt-12">
             Bu kategoride ürün bulunmuyor.
           </p>
         ) : (
           activeItems.map(item => (
             <div
               key={item.id}
-              className="bg-white rounded-2xl flex overflow-hidden shadow-sm"
+              className="bg-[#242424] border border-[#333] rounded-2xl flex overflow-hidden shadow-md transition-transform active:scale-[0.98]"
             >
               {item.image_url && (
                 <img
                   src={item.image_url}
                   alt={item.name}
-                  className="w-28 h-28 object-cover flex-shrink-0"
+                  className="w-28 h-28 object-cover flex-shrink-0 border-r border-[#333]"
                 />
               )}
               <div className="p-4 flex flex-col justify-center flex-1">
-                <p className="font-semibold text-gray-900 text-[15px] leading-snug">
+                <p className="font-semibold text-gray-100 text-[16px] leading-snug">
                   {item.name}
                 </p>
                 {item.description && (
-                  <p className="text-gray-400 text-[13px] mt-1 leading-snug">
+                  <p className="text-[#a0a0a0] text-[13px] mt-1 leading-snug line-clamp-2">
                     {item.description}
                   </p>
                 )}
                 {item.price !== null && (
                   <p
-                    className="mt-2 font-semibold text-[15px]"
-                    style={{ color: theme }}
+                    className="mt-2 font-bold text-[16px]"
+                    style={{ color: accentColor }}
                   >
                     {item.price.toFixed(2)} ₺
                   </p>
