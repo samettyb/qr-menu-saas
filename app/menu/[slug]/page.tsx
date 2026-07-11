@@ -115,9 +115,6 @@ export default function MenuPage() {
         >
           Bİ MOLA COFFE
         </h1>
-        <p className="mt-3 text-sm tracking-widest uppercase" style={{ color: accentColor }}>
-          {cafe?.name || "Premium Kahve Deneyimi"}
-        </p>
       </div>
 
       {/* Kategori tabları */}
