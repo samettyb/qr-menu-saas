@@ -52,20 +52,23 @@ export default function AdminDashboard() {
       
     if (myCafe) setCafe(myCafe)
 
+    // ÖNEMLİ: Buraya bir console.log ekliyoruz
     const { data: items } = await supabase
       .from('menu_items')
       .select('*, categories(name)')
       .order('sort_order')
+    
+    console.log("Veritabanından çekilen güncel menü listesi:", items); 
 
     const { data: cats } = await supabase
       .from('categories')
       .select('*')
       .order('sort_order')
 
-    if (items) setMenuItems(items)
+    if (items) setMenuItems(items) // Eğer buradaki 'items' içinde sildiğin ürün hala geliyorsa, sorun kodda değil Supabase'dedir.
     if (cats) {
       setCategories(cats)
-      if (cats.length > 0) setSelectedCategoryId(cats[0].id)
+      if (cats.length > 0 && !selectedCategoryId) setSelectedCategoryId(cats[0].id)
     }
     setLoading(false)
   }
@@ -165,119 +168,114 @@ export default function AdminDashboard() {
     }
   }
 
-  // ↓↓↓ TEŞHİS LOGLARI EKLENDİ ↓↓↓
   async function handleDeleteProduct(id: string, name: string) {
-    console.log('handleDeleteProduct çağrıldı ->', { id, name })
-
     const confirmDelete = confirm(`"${name}" ürününü menüden tamamen silmek istediğinize emin misiniz?`)
-    console.log('confirm() sonucu ->', confirmDelete)
+    if (!confirmDelete) return
 
-    if (!confirmDelete) {
-      console.log('Kullanıcı silme işlemini iptal etti.')
-      return
-    }
-
-    console.log('Supabase delete isteği gönderiliyor, id:', id)
     const { error } = await supabase
       .from('menu_items')
       .delete()
       .eq('id', id)
 
     if (error) {
-      console.log('Supabase silme hatası ->', error)
       alert('Silme işlemi başarısız: ' + error.message)
     } else {
-      console.log('Silme başarılı, veri yeniden çekiliyor...')
-      fetchData()
+      // ÖNEMLİ: fetchData'nın bitmesini beklemesini sağlıyoruz
+      await fetchData() 
     }
   }
-  // ↑↑↑ TEŞHİS LOGLARI SONU ↑↑↑
 
-  if (loading) return <div className="p-10 text-center text-gray-500">Yükleniyor...</div>
+ if (loading) return <div className="p-10 text-center text-gray-500">Yükleniyor...</div>
 
   const menuUrl = cafe ? `https://qr-menu-saas-flame.vercel.app/menu/${cafe.slug}` : ''
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8 text-gray-900">
+    <div className="min-h-screen bg-gray-100 p-4 sm:p-8 text-gray-900">
       <div className="max-w-4xl mx-auto">
         
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-3xl font-bold tracking-tight">Kafe Yönetim Paneli</h1>
+        {/* Header - mobilde alt alta düşer */}
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Kafe Yönetim Paneli</h1>
           <div className="flex gap-3">
-            <button onClick={handleLogout} className="bg-red-50 text-red-600 hover:bg-red-100 px-4 py-2 rounded-lg font-medium transition-colors">
+            <button onClick={handleLogout} className="flex-1 sm:flex-none bg-red-50 text-red-600 hover:bg-red-100 px-4 py-2 rounded-lg font-medium transition-colors text-sm sm:text-base">
               Çıkış Yap
             </button>
-            <button onClick={() => setIsAddModalOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+            <button onClick={() => setIsAddModalOpen(true)} className="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors text-sm sm:text-base">
               + Yeni Ürün Ekle
             </button>
           </div>
         </div>
 
+        {/* QR Kart - mobilde dikey, masaüstünde yatay */}
         {cafe && (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8 flex items-center justify-between">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-6 sm:mb-8 flex flex-col sm:flex-row items-center sm:justify-between gap-4 text-center sm:text-left">
             <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-2">QR Menünüz Hazır!</h2>
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-2">QR Menünüz Hazır!</h2>
               <p className="text-gray-500 mb-4 text-sm">Müşterileriniz bu QR kodu okutarak menünüze anında ulaşabilir.</p>
               <a 
                 href={menuUrl} 
                 target="_blank" 
                 rel="noreferrer"
-                className="inline-flex items-center text-blue-600 font-medium hover:text-blue-800 transition-colors"
+                className="inline-flex items-center text-blue-600 font-medium hover:text-blue-800 transition-colors text-sm sm:text-base"
               >
                 Menüyü Tarayıcıda Görüntüle ↗
               </a>
             </div>
-            <div className="p-3 bg-gray-50 rounded-xl border border-gray-100 flex flex-col items-center gap-2">
+            <div className="p-3 bg-gray-50 rounded-xl border border-gray-100 flex flex-col items-center gap-2 shrink-0">
               <img 
                 src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(menuUrl)}`} 
                 alt="QR Code"
-                className="w-28 h-28 mix-blend-multiply"
+                className="w-32 h-32 sm:w-28 sm:h-28 mix-blend-multiply"
               />
             </div>
           </div>
         )}
 
+        {/* Ürün Listesi Tablosu - mobilde yatay kaydırılabilir */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
+          <div className="px-4 sm:px-6 py-4 border-b border-gray-200 bg-gray-50">
             <h2 className="text-lg font-semibold">Mevcut Menü</h2>
           </div>
           
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-gray-200 text-sm text-gray-500">
-                <th className="px-6 py-3 font-medium">Görsel</th>
-                <th className="px-6 py-3 font-medium">Ürün Adı</th>
-                <th className="px-6 py-3 font-medium">Kategori</th>
-                <th className="px-6 py-3 font-medium">Fiyat</th>
-                <th className="px-6 py-3 font-medium text-right">İşlemler</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {menuItems.map(item => (
-                <tr key={item.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-4">
-                    {item.image_url ? (
-                      <img src={item.image_url} alt={item.name} className="w-12 h-12 rounded-md object-cover border border-gray-200" />
-                    ) : (
-                      <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center text-gray-400 text-xs border border-gray-200">Yok</div>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 font-medium">{item.name}</td>
-                  <td className="px-6 py-4 text-gray-500">{item.categories?.name}</td>
-                  <td className="px-6 py-4 font-semibold text-green-600">{item.price} ₺</td>
-                  <td className="px-6 py-4 text-right space-x-3">
-                    <button onClick={() => openEditModal(item)} className="text-blue-600 hover:text-blue-800 font-medium text-sm">Düzenle</button>
-                    <button onClick={() => handleDeleteProduct(item.id, item.name)} className="text-red-600 hover:text-red-800 font-medium text-sm">Sil</button>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr className="border-b border-gray-200 text-sm text-gray-500">
+                  <th className="px-4 sm:px-6 py-3 font-medium">Görsel</th>
+                  <th className="px-4 sm:px-6 py-3 font-medium">Ürün Adı</th>
+                  <th className="px-4 sm:px-6 py-3 font-medium">Kategori</th>
+                  <th className="px-4 sm:px-6 py-3 font-medium">Fiyat</th>
+                  <th className="px-4 sm:px-6 py-3 font-medium text-right">İşlemler</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {menuItems.map(item => (
+                  <tr key={item.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-4 sm:px-6 py-4">
+                      {item.image_url ? (
+                        <img src={item.image_url} alt={item.name} className="w-12 h-12 rounded-md object-cover border border-gray-200" />
+                      ) : (
+                        <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center text-gray-400 text-xs border border-gray-200">Yok</div>
+                      )}
+                    </td>
+                    <td className="px-4 sm:px-6 py-4 font-medium whitespace-nowrap">{item.name}</td>
+                    <td className="px-4 sm:px-6 py-4 text-gray-500 whitespace-nowrap">{item.categories?.name}</td>
+                    <td className="px-4 sm:px-6 py-4 font-semibold text-green-600 whitespace-nowrap">{item.price} ₺</td>
+                    <td className="px-4 sm:px-6 py-4 text-right space-x-3 whitespace-nowrap">
+                      <button onClick={() => openEditModal(item)} className="text-blue-600 hover:text-blue-800 font-medium text-sm">Düzenle</button>
+                      <button onClick={() => handleDeleteProduct(item.id, item.name)} className="text-red-600 hover:text-red-800 font-medium text-sm">Sil</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
+        {/* Modaller - mobilde ekrandan taşmaması için */}
         {isAddModalOpen && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-lg">
+            <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-lg max-h-[90vh] overflow-y-auto">
               <h2 className="text-xl font-bold mb-5">Yeni Ürün Ekle</h2>
               <form onSubmit={handleAddProduct} className="space-y-4">
                 <div>
@@ -289,7 +287,6 @@ export default function AdminDashboard() {
                     className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                   />
                 </div>
-
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Ürün Adı</label>
                   <input type="text" required value={newName} onChange={(e) => setNewName(e.target.value)} className="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500" placeholder="Örn: Filtre Kahve" />
@@ -317,7 +314,7 @@ export default function AdminDashboard() {
 
         {editingItem && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-lg">
+            <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-lg max-h-[90vh] overflow-y-auto">
               <h2 className="text-xl font-bold mb-5">Ürünü Düzenle</h2>
               <form onSubmit={handleUpdateProduct} className="space-y-4">
                 <div>
@@ -332,7 +329,6 @@ export default function AdminDashboard() {
                     <div className="text-xs text-gray-500">Mevcut görsel korunuyor.</div>
                   )}
                 </div>
-
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Ürün Adı</label>
                   <input type="text" required value={editName} onChange={(e) => setEditName(e.target.value)} className="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500" />
